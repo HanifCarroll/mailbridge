@@ -3471,7 +3471,6 @@ mod tests {
         let uploaded = vec![FastmailUploadResponse {
             blob_id: "blob-1".to_string(),
             mime_type: "application/pdf".to_string(),
-            size: 3,
         }];
         let (structure, values) = jmap_body_structure(&draft, &uploaded);
 
