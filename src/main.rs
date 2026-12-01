@@ -1374,16 +1374,12 @@ fn jmap_body_structure(
                     {
                         "partId": "text",
                         "type": "text/plain",
-                        "charset": "utf-8",
                         "disposition": "inline",
-                        "size": text.len()
                     },
                     {
                         "partId": "html",
                         "type": "text/html",
-                        "charset": "utf-8",
                         "disposition": "inline",
-                        "size": html.len()
                     }
                 ]
             })
@@ -1393,9 +1389,7 @@ fn jmap_body_structure(
             json!({
                 "partId": "text",
                 "type": "text/plain",
-                "charset": "utf-8",
                 "disposition": "inline",
-                "size": text.len()
             })
         }
         (None, Some(html)) => {
@@ -1403,29 +1397,26 @@ fn jmap_body_structure(
             json!({
                 "partId": "html",
                 "type": "text/html",
-                "charset": "utf-8",
                 "disposition": "inline",
-                "size": html.len()
             })
         }
-        (None, None) => json!({
+        (None, None) => {
+            body_values.insert("text".to_string(), json!({ "value": "" }));
+            json!({
             "partId": "text",
             "type": "text/plain",
-            "charset": "utf-8",
-            "disposition": "inline",
-            "size": 0
-        }),
+            "disposition": "inline"
+            })
+        }
     };
     if uploaded.is_empty() {
         return (body_part, Value::Object(body_values));
     }
     let mut sub_parts = vec![body_part];
-    for (index, (file, upload)) in draft.files.iter().zip(uploaded.iter()).enumerate() {
+    for (file, upload) in draft.files.iter().zip(uploaded.iter()) {
         sub_parts.push(json!({
-            "partId": format!("attachment{}", index + 1),
             "blobId": upload.blob_id.clone(),
             "type": upload.mime_type.clone(),
-            "size": upload.size,
             "name": file.filename.clone(),
             "disposition": "attachment"
         }));
@@ -3054,7 +3045,6 @@ struct FastmailUploadResponse {
     blob_id: String,
     #[serde(alias = "type")]
     mime_type: String,
-    size: u64,
 }
 
 #[derive(Debug, Deserialize)]
@@ -3481,7 +3471,6 @@ mod tests {
         let uploaded = vec![FastmailUploadResponse {
             blob_id: "blob-1".to_string(),
             mime_type: "application/pdf".to_string(),
-            size: 3,
         }];
         let (structure, values) = jmap_body_structure(&draft, &uploaded);
 
